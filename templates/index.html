@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FloodRoute | AI Command Center</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #071321;
+    --panel: #0d1c2d;
+    --panel2: #102236;
+    --line: #203a52;
+    --text: #e8f3ff;
+    --muted: #91b0d0;
+    --cyan: #18c9e8;
+    --green: #16c96b;
+    --orange: #ffad20;
+    --red: #ff4d5d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    font-size: 12px;
+}
+
+.topbar {
+    min-height: 62px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #0a1726;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #173c5d;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.brand h1 {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.brand p {
+    font-size: 9px;
+    color: #82a5c8;
+    margin: 3px 0 0;
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-pill {
+    border: 1px solid #25506b;
+    background: #10283a;
+    color: #7edcff;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.status-pill span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 8px;
+}
+
+.clock {
+    color: #9db4ce;
+    font-size: 9px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 224px minmax(350px, 1fr) 242px;
+    gap: 10px;
+    padding: 11px 9px 14px;
+    min-height: calc(100vh - 62px);
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.panel-head {
+    min-height: 42px;
+    padding: 0 15px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.panel-head h2 {
+    font-size: 11px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.panel-head small {
+    font-size: 8px;
+    color: #7396bd;
+}
+
+.section {
+    padding: 14px 14px 0;
+}
+
+.section-label {
+    font-size: 9px;
+    color: #7da2c9;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 0 0 12px;
+}
+
+.field-label {
+    display: block;
+    color: #a6c0dc;
+    font-size: 10px;
+    margin: 0 0 7px;
+}
+
+select {
+    width: 100%;
+    height: 37px;
+    background: #102237;
+    color: #eaf5ff;
+    border: 1px solid #29445e;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 10px;
+    margin-bottom: 12px;
+}
+
+.primary-btn {
+    width: 100%;
+    height: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: #0789b2;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background: #0aa6d5;
+}
+
+.control-group {
+    margin-bottom: 13px;
+}
+
+.slider-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #a9c3df;
+    font-size: 10px;
+    margin-bottom: 8px;
+}
+
+.slider-title strong {
+    color: var(--cyan);
+}
+
+input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+}
+
+.range-hints {
+    display: flex;
+    justify-content: space-between;
+    color: #7795b5;
+    font-size: 8px;
+}
+
+.sim-btn {
+    width: 100%;
+    height: 31px;
+    margin-top: 4px;
+    border: 1px solid #2b4863;
+    border-radius: 6px;
+    background: #11263b;
+    color: #a8c8e9;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.layer-list {
+    padding: 0 14px 12px;
+}
+
+.layer-row {
+    min-height: 35px;
+    border-bottom: 1px solid #1b3045;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #9bb7d5;
+    font-size: 9px;
+}
+
+.layer-row input {
+    accent-color: var(--cyan);
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.agent {
+    margin: 2px 14px 14px;
+    padding: 12px;
+    border: 1px solid #24516a;
+    background: #10283a;
+    border-radius: 7px;
+}
+
+.agent-title {
+    font-size: 9px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.agent p {
+    font-size: 9px;
+    line-height: 1.6;
+    color: #8fb4d4;
+    margin: 0;
+}
+
+.center {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.kpi {
+    min-height: 94px;
+    padding: 15px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+
+.k-label {
+    font-size: 9px;
+    color: #91b0d0;
+    margin-bottom: 12px;
+}
+
+.kpi .value {
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.kpi .unit {
+    font-size: 10px;
+    margin-left: 4px;
+}
+
+.kpi .sub {
+    font-size: 8px;
+    color: #7397bd;
+    margin-top: 9px;
+}
+
+.map-panel {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-head {
+    min-height: 57px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+}
+
+.map-head h2 {
+    font-size: 11px;
+    margin: 0 0 5px;
+}
+
+.map-head p {
+    font-size: 9px;
+    color: #7799bb;
+    margin: 0;
+}
+
+.map-wrap {
+    flex: 1;
+    min-height: 450px;
+    background: #1b2a35;
+}
+
+.map-wrap iframe {
+    width: 100%;
+    height: 450px;
+    border: 0;
+    display: block;
+}
+
+.route-result {
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.route-result strong {
+    font-size: 10px;
+}
+
+.route-result p {
+    font-size: 9px;
+    color: #8caac9;
+    margin: 5px 0 0;
+    line-height: 1.6;
+}
+
+.route-badge {
+    font-size: 9px;
+    color: var(--green);
+    border: 1px solid #1d5d45;
+    background: #102b25;
+    padding: 7px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+.comparison-panel {
+    padding: 15px;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.comparison-card {
+    background: #102236;
+    border: 1px solid #29445e;
+    border-radius: 8px;
+    padding: 13px;
+    min-width: 0;
+}
+
+.comparison-card.recommended {
+    background: #102b25;
+    border-color: #1d6849;
+}
+
+.comparison-card h3 {
+    font-size: 10px;
+    margin: 0 0 10px;
+    color: var(--cyan);
+}
+
+.comparison-card.recommended h3 {
+    color: var(--green);
+}
+
+.route-path {
+    font-size: 10px;
+    line-height: 1.8;
+    color: #b5cce3;
+    overflow-wrap: anywhere;
+    margin: 0 0 10px;
+}
+
+.route-distance {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.route-metric {
+    font-size: 9px;
+    color: #91b0d0;
+    line-height: 1.7;
+    margin: 8px 0 0;
+}
+
+.safety-box {
+    margin-top: 12px;
+    padding: 12px;
+    background: #102236;
+    border: 1px solid #29445e;
+    border-radius: 7px;
+}
+
+.safety-label {
+    font-size: 9px;
+    color: #91b0d0;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.safety-rating {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.safety-description {
+    font-size: 9px;
+    color: #91b0d0;
+    margin: 6px 0 0;
+}
+
+.safety-low {
+    color: var(--green);
+    border-color: #1d6849;
+}
+
+.safety-moderate {
+    color: var(--orange);
+    border-color: #71501e;
+}
+
+.safety-high {
+    color: var(--red);
+    border-color: #71404d;
+}
+
+.decision-box {
+    margin-top: 13px;
+    padding: 12px;
+    background: #10283a;
+    border: 1px solid #24516a;
+    border-radius: 7px;
+}
+
+.decision-box strong {
+    font-size: 10px;
+    color: var(--cyan);
+}
+
+.decision-box p {
+    font-size: 10px;
+    line-height: 1.7;
+    color: #a9c8e4;
+    margin: 7px 0 0;
+}
+
+/* ALTERNATIVE ROUTES */
+
+.alternatives-panel {
+    padding: 15px;
+}
+
+.alternatives-intro {
+    color: #91b0d0;
+    font-size: 9px;
+    line-height: 1.6;
+    margin: 8px 0 13px;
+}
+
+.alternatives-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.alternative-card {
+    background: #102236;
+    border: 1px solid #29445e;
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 0;
+}
+
+.alternative-card h3 {
+    font-size: 10px;
+    color: var(--cyan);
+    margin: 0 0 10px;
+}
+
+.alternative-card .route-path {
+    min-height: 55px;
+}
+
+.alternative-distance {
+    font-size: 18px;
+    font-weight: 800;
+    color: #e8f3ff;
+}
+
+.alternative-metric {
+    font-size: 9px;
+    line-height: 1.8;
+    color: #91b0d0;
+    margin-top: 8px;
+}
+
+.alternative-rating {
+    display: inline-block;
+    padding: 6px 9px;
+    margin-top: 9px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.rating-green {
+    color: var(--green);
+    background: #102b25;
+    border: 1px solid #1d6849;
+}
+
+.rating-orange {
+    color: var(--orange);
+    background: #302719;
+    border: 1px solid #71501e;
+}
+
+.rating-red {
+    color: var(--red);
+    background: #302027;
+    border: 1px solid #71404d;
+}
+
+.no-alternatives {
+    padding: 13px;
+    background: #102236;
+    border: 1px solid #29445e;
+    border-radius: 7px;
+    color: #91b0d0;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.incident-card {
+    margin: 13px;
+    padding: 12px;
+    border: 1px solid #54313f;
+    background: #211b29;
+    border-radius: 6px;
+}
+
+.incident-card h3 {
+    font-size: 9px;
+    margin: 0 0 8px;
+    color: #ff8792;
+}
+
+.incident-card p {
+    font-size: 8px;
+    line-height: 1.55;
+    color: #b7a9bc;
+    margin: 0;
+}
+
+.stat-list {
+    padding: 5px 13px 12px;
+}
+
+.stat-row {
+    min-height: 29px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #8eaccb;
+    font-size: 9px;
+    gap: 5px;
+}
+
+.stat-row strong {
+    font-size: 11px;
+}
+
+.disclaimer {
+    padding: 10px 14px;
+    color: #7898b8;
+    font-size: 9px;
+    line-height: 1.6;
+    border-top: 1px solid var(--line);
+}
+
+.message {
+    padding: 10px;
+    margin-top: 10px;
+    background: #2b2024;
+    border: 1px solid #69404a;
+    color: #ffb1ba;
+    border-radius: 6px;
+    font-size: 10px;
+}
+
+@media (max-width: 1200px) {
+    .dashboard {
+        grid-template-columns: 210px minmax(300px, 1fr);
+    }
+
+    .right-column {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .dashboard {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .comparison-grid,
+    .alternatives-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .right-column {
+        display: flex;
+    }
+
+    .clock {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="logo">🌊</div>
+        <div>
+            <h1>FloodRoute</h1>
+            <p>Smart Mobility &amp; Flood-Aware Traffic Rerouting</p>
+        </div>
+    </div>
+
+    <div class="top-right">
+        <div class="status-pill"><span></span> AI COMMAND CENTER</div>
+        <div class="clock" id="clock">--:--:--</div>
+    </div>
+</header>
+
+
+<main class="dashboard">
+
+<!-- LEFT PANEL -->
+
+<aside class="panel left-panel">
+
+    <div class="panel-head">
+        <h2>ROUTE CONTROL</h2>
+        <small>AI INPUTS</small>
+    </div>
+
+    <form id="routeForm" method="POST" action="/">
+
+        <div class="section">
+
+            <p class="section-label">JOURNEY PLANNER</p>
+
+            <label class="field-label" for="startSelect">Starting Location</label>
+
+            <select name="start" id="startSelect">
+                {% for place in places %}
+                <option value="{{ place }}" {% if place == start %}selected{% endif %}>
+                    {{ place }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label class="field-label" for="destinationSelect">Destination</label>
+
+            <select name="destination" id="destinationSelect">
+                {% for place in places %}
+                <option value="{{ place }}" {% if place == destination %}selected{% endif %}>
+                    {{ place }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <input type="hidden" name="mode" id="modeInput"
+                   value="{{ mode|default('automatic') }}">
+
+            <button class="primary-btn" type="submit">
+                FIND SAFER ROUTE →
+            </button>
+
+        </div>
+
+
+        <div class="section">
+
+            <p class="section-label">ENVIRONMENT SIMULATION</p>
+
+            <div class="control-group">
+                <div class="slider-title">
+                    <label for="trafficSlider">Traffic Intensity</label>
+                    <strong><span id="trafficValue">{{ traffic|default(45) }}</span>%</strong>
+                </div>
+
+                <input type="range" id="trafficSlider" name="traffic"
+                       min="0" max="100" value="{{ traffic|default(45) }}">
+
+                <div class="range-hints"><span>Low</span><span>Heavy</span></div>
+            </div>
+
+
+            <div class="control-group">
+                <div class="slider-title">
+                    <label for="rainSlider">Rainfall Level</label>
+                    <strong><span id="rainValue">{{ rain|default(35) }}</span>%</strong>
+                </div>
+
+                <input type="range" id="rainSlider" name="rain"
+                       min="0" max="100" value="{{ rain|default(35) }}">
+
+                <div class="range-hints"><span>Clear</span><span>Extreme</span></div>
+            </div>
+
+
+            <div class="control-group">
+                <div class="slider-title">
+                    <label for="floodSlider">Flood Severity</label>
+                    <strong><span id="floodValue">{{ flood|default(25) }}</span>%</strong>
+                </div>
+
+                <input type="range" id="floodSlider" name="flood"
+                       min="0" max="100" value="{{ flood|default(25) }}">
+
+                <div class="range-hints"><span>Normal</span><span>Critical</span></div>
+            </div>
+
+            <button class="sim-btn" type="submit" id="simulateBtn">
+                ⚡ Run Environment Simulation
+            </button>
+
+            <button class="sim-btn" type="button" id="autoBtn">
+                ↻ Reset to Automatic
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <div class="section">
+        <p class="section-label">MAP DATA LAYERS</p>
+    </div>
+
+    <div class="layer-list">
+        <label class="layer-row">
+            <input type="checkbox" checked>
+            <span class="dot" style="background:#19c96b"></span>
+            Traffic intensity
+        </label>
+
+        <label class="layer-row">
+            <input type="checkbox" checked>
+            <span class="dot" style="background:#21c7e8"></span>
+            Flood-risk roads
+        </label>
+
+        <label class="layer-row">
+            <input type="checkbox" checked>
+            <span class="dot" style="background:#173cff"></span>
+            AI recommended route
+        </label>
+
+        <label class="layer-row">
+            <input type="checkbox" checked>
+            <span class="dot" style="background:#f0a12b"></span>
+            Alternative routes
+        </label>
+    </div>
+
+
+    <div class="agent">
+        <div class="agent-title">🤖 FloodRoute Agent</div>
+        <p id="agentMessage">
+            Simulation ready. Adjust conditions and run the route agent.
+        </p>
+    </div>
+
+</aside>
+
+
+<!-- CENTER PANEL -->
+
+<section class="center">
+
+    <div class="kpis">
+
+        <div class="kpi">
+            <div class="k-label">AVERAGE SPEED</div>
+            <div class="value" style="color:#18c9e8">
+                <span id="speedValue">46</span><span class="unit">km/h</span>
+            </div>
+            <div class="sub">Simulated traffic speed</div>
+        </div>
+
+        <div class="kpi">
+            <div class="k-label">CONGESTION LEVEL</div>
+            <div class="value" style="color:#ffad20">
+                <span id="congestionValue">{{ traffic|default(45) }}</span><span class="unit">%</span>
+            </div>
+            <div class="sub">Traffic intensity</div>
+        </div>
+
+        <div class="kpi">
+            <div class="k-label">FLOOD RISK</div>
+            <div class="value" style="color:#ff4d5d">
+                <span id="riskValue">
+                    {{ "%.0f"|format(average_risk if average_risk is not none else flood) }}
+                </span><span class="unit">%</span>
+            </div>
+            <div class="sub">Predicted route risk</div>
+        </div>
+
+        <div class="kpi">
+            <div class="k-label">ROUTE EFFICIENCY</div>
+            <div class="value" style="color:#16c96b">
+                <span id="efficiencyValue">80</span><span class="unit">%</span>
+            </div>
+            <div class="sub">Simulated route score</div>
+        </div>
+
+    </div>
+
+
+    <!-- MAP -->
+
+    <div class="panel map-panel">
+
+        <div class="map-head">
+            <div>
+                <h2>ROAD NETWORK &amp; FLOOD MONITOR</h2>
+                <p>Interactive road map • Bengaluru demonstration network</p>
+            </div>
+            <small style="color:#8fdcff">● MAP ACTIVE</small>
+        </div>
+
+        <div class="map-wrap">
+            {{ map_html|safe }}
+        </div>
+
+    </div>
+
+
+    <!-- ROUTE RESULT -->
+
+    <div class="panel route-result">
+
+        <div>
+            <strong>AI ROUTE ANALYSIS</strong>
+
+            <p>
+                {% if route %}
+                    {{ route|join(' → ') }}
+                    {% if distance is not none %}
+                        • {{ "%.2f"|format(distance) }} km
+                    {% endif %}
+                {% else %}
+                    Select locations and find a safer route.
+                {% endif %}
+            </p>
+
+            {% if message %}
+                <div class="message">{{ message }}</div>
+            {% endif %}
+        </div>
+
+        <div class="route-badge">● ROUTE READY</div>
+
+    </div>
+
+
+    <!-- ROUTE COMPARISON -->
+
+    <div class="panel comparison-panel">
+
+        <div class="panel-head" style="padding:0 0 12px;">
+            <h2>AI ROUTE COMPARISON</h2>
+            <small>SHORTEST VS AI RECOMMENDED</small>
+        </div>
+
+        {% if shortest_route and recommended_route %}
+
+        <div class="comparison-grid">
+
+            <div class="comparison-card">
+                <h3>SHORTEST-DISTANCE ROUTE</h3>
+
+                <p class="route-path">
+                    {{ shortest_route|join(' → ') }}
+                </p>
+
+                <div class="route-distance" style="color:#18c9e8">
+                    {{ "%.2f"|format(shortest_distance) }} km
+                </div>
+
+                <p class="route-metric">
+                    Average predicted flood risk:
+                    <strong>{{ "%.2f"|format(shortest_average_risk) }}%</strong>
+                </p>
+            </div>
+
+
+            <div class="comparison-card recommended">
+                <h3>AI RECOMMENDED ROUTE</h3>
+
+                <p class="route-path">
+                    {{ recommended_route|join(' → ') }}
+                </p>
+
+                <div class="route-distance" style="color:#16c96b">
+                    {{ "%.2f"|format(recommended_distance) }} km
+                </div>
+
+                <p class="route-metric">
+                    Average predicted flood risk:
+                    <strong>{{ "%.2f"|format(recommended_average_risk) }}%</strong>
+                </p>
+
+                <p class="route-metric">
+                    Combined route cost:
+                    <strong>{{ "%.2f"|format(recommended_cost) }}</strong>
+                </p>
+
+                {% if safety_rating %}
+                <div class="safety-box
+                    {% if safety_rating.color == 'green' %}
+                        safety-low
+                    {% elif safety_rating.color == 'orange' %}
+                        safety-moderate
+                    {% else %}
+                        safety-high
+                    {% endif %}">
+
+                    <div class="safety-label">ROUTE SAFETY RATING</div>
+                    <div class="safety-rating">{{ safety_rating.label }}</div>
+                    <p class="safety-description">{{ safety_rating.description }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+
+        <div class="decision-box">
+            <strong>🤖 AI DECISION EXPLANATION</strong>
+            <p>{{ ai_explanation }}</p>
+        </div>
+
+        {% else %}
+
+        <p class="alternatives-intro">
+            Select your locations and click Find Safer Route
+            to compare available routes.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- NEW ALTERNATIVE ROUTES SECTION -->
+
+    <div class="panel alternatives-panel">
+
+        <div class="panel-head" style="padding:0 0 12px;">
+            <h2>ALTERNATIVE ROUTE SUGGESTIONS</h2>
+            <small>AI-GENERATED OPTIONS</small>
+        </div>
+
+        <p class="alternatives-intro">
+            The AI agent searches for different paths between your
+            selected locations and ranks them using combined route cost.
+            Compare their distance and predicted flood risk below.
+        </p>
+
+        {% if alternative_routes %}
+
+        <div class="alternatives-grid">
+
+            {% for alternative in alternative_routes %}
+
+            <div class="alternative-card">
+
+                <h3>ALTERNATIVE ROUTE {{ loop.index }}</h3>
+
+                <p class="route-path">
+                    {{ alternative.route|join(' → ') }}
+                </p>
+
+                <div class="alternative-distance">
+                    {{ "%.2f"|format(alternative.distance) }} km
+                </div>
+
+                <div class="alternative-metric">
+                    Predicted flood risk:
+                    <strong>{{ "%.2f"|format(alternative.average_risk) }}%</strong>
+                </div>
+
+                <div class="alternative-metric">
+                    Combined route cost:
+                    <strong>{{ "%.2f"|format(alternative.cost) }}</strong>
+                </div>
+
+                <span class="alternative-rating
+                    {% if alternative.safety.color == 'green' %}
+                        rating-green
+                    {% elif alternative.safety.color == 'orange' %}
+                        rating-orange
+                    {% else %}
+                        rating-red
+                    {% endif %}">
+                    {{ alternative.safety.label }} RISK
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="no-alternatives">
+            Alternative route suggestions will appear here after
+            you select your starting location and destination and
+            click Find Safer Route. Some journeys may have fewer
+            than three available alternative paths.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="disclaimer">
+        Academic demonstration only. FloodRoute uses a simulated Bengaluru
+        road network and synthetic flood-condition data. It does not use
+        live flood sensors or official real-time flood measurements.
+        Route safety categories are project-defined demonstration ratings.
+    </div>
+
+</section>
+
+
+<!-- RIGHT PANEL -->
+
+<aside class="right-column">
+
+    <section class="panel">
+
+        <div class="panel-head">
+            <h2>ACTIVE INCIDENTS</h2>
+            <small>SIMULATED</small>
+        </div>
+
+        <div class="incident-card">
+            <h3>● Flood-risk segment</h3>
+            <p>High flood-risk road detected in the demonstration network.</p>
+        </div>
+
+        <div class="incident-card" style="border-color:#4b3b27;background:#211f22">
+            <h3 style="color:#ffc04c">● Traffic congestion</h3>
+            <p>Traffic intensity can be adjusted using the simulation controls.</p>
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <div class="panel-head">
+            <h2>TRAFFIC FLOW</h2>
+            <small>SIMULATION</small>
+        </div>
+
+        <div class="stat-list">
+
+            <div class="stat-row">
+                <span>Estimated speed</span>
+                <strong style="color:#18c9e8"><span id="flowSpeed">46</span> km/h</strong>
+            </div>
+
+            <div class="stat-row">
+                <span>Congestion</span>
+                <strong style="color:#ffad20"><span id="flowCongestion">{{ traffic|default(45) }}</span>%</strong>
+            </div>
+
+            <div class="stat-row">
+                <span>Flood severity</span>
+                <strong style="color:#ff4d5d"><span id="flowFlood">{{ flood|default(25) }}</span>%</strong>
+            </div>
+
+            <div class="stat-row">
+                <span>Route status</span>
+                <strong style="color:#16c96b">READY</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+</aside>
+
+</main>
+
+
+<script>
+
+const form = document.getElementById("routeForm");
+const modeInput = document.getElementById("modeInput");
+
+const startSelect = document.getElementById("startSelect");
+const destinationSelect = document.getElementById("destinationSelect");
+
+const trafficSlider = document.getElementById("trafficSlider");
+const rainSlider = document.getElementById("rainSlider");
+const floodSlider = document.getElementById("floodSlider");
+
+
+function updateDashboard() {
+
+    const traffic = Number(trafficSlider.value);
+    const rain = Number(rainSlider.value);
+    const flood = Number(floodSlider.value);
+
+    document.getElementById("trafficValue").textContent = traffic;
+    document.getElementById("rainValue").textContent = rain;
+    document.getElementById("floodValue").textContent = flood;
+
+    document.getElementById("congestionValue").textContent = traffic;
+    document.getElementById("flowCongestion").textContent = traffic;
+    document.getElementById("flowFlood").textContent = flood;
+
+    const speed = Math.max(
+        8,
+        Math.round(70 - traffic * 0.42 - rain * 0.08)
+    );
+
+    const efficiency = Math.max(
+        10,
+        Math.round(
+            100 - traffic * 0.22 -
+            rain * 0.18 -
+            flood * 0.38
+        )
+    );
+
+    document.getElementById("speedValue").textContent = speed;
+    document.getElementById("flowSpeed").textContent = speed;
+    document.getElementById("efficiencyValue").textContent = efficiency;
+
+    document.getElementById("agentMessage").textContent =
+        `Traffic ${traffic}%, rainfall ${rain}%, flood severity ${flood}%. ` +
+        (modeInput.value === "manual"
+            ? "Manual scenario active."
+            : "Automatic simulated monitoring active.");
+}
+
+
+[trafficSlider, rainSlider, floodSlider].forEach(slider => {
+
+    slider.addEventListener("input", function() {
+        modeInput.value = "manual";
+        updateDashboard();
+    });
+
+});
+
+
+form.addEventListener("submit", function() {
+    document.getElementById("agentMessage").textContent =
+        "FloodRoute AI agent is calculating routes and alternatives...";
+});
+
+
+[startSelect, destinationSelect].forEach(select => {
+
+    select.addEventListener("change", function() {
+        modeInput.value = "automatic";
+        form.submit();
+    });
+
+});
+
+
+document.getElementById("autoBtn").addEventListener("click", function() {
+    modeInput.value = "automatic";
+    form.submit();
+});
+
+
+function updateClock() {
+
+    document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
